@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Matematika Mudah</title>
+    <style>
+        /* Animasi Background Gradient */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            transition: transform 0.3s ease;
+        }
+
+        .game-container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+
+        .score-board {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #ffeaa7;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .question {
+            font-size: 40px;
+            font-weight: 900;
+            margin: 20px 0;
+            color: #2980b9;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button.option-btn {
+            background: linear-gradient(135deg, #6dd5ed, #2193b0);
+            border: none;
+            color: white;
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        button.option-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(33, 147, 176, 0.4);
+            background: linear-gradient(135deg, #2193b0, #6dd5ed);
+        }
+
+        button.option-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Animasi Jawaban */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .wrong {
+            animation: shake 0.4s ease;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef) !important;
+            color: #d63031 !important;
+        }
+
+        .correct {
+            animation: pop 0.4s ease;
+            background: linear-gradient(135deg, #56ab2f, #a8e063) !important;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            height: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Matematika Mudah</h1>
+        <div class="score-board">Skor: <span id="score">0</span></div>
+        <div class="question" id="question">? + ?</div>
+        <div class="options" id="options">
+            <!-- Tombol akan di-generate oleh JavaScript -->
+        </div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        let score = 0;
+        let correctAnswer = 0;
+        let isWaiting = false;
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const scoreEl = document.getElementById('score');
+        const feedbackEl = document.getElementById('feedback');
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateQuestion() {
+            if (isWaiting) return;
+            
+            feedbackEl.innerText = "";
+            feedbackEl.style.color = "#333";
+            optionsEl.innerHTML = "";
+
+            const operators = ['+', '-', '×', '÷'];
+            const operator = operators[getRandomInt(0, 3)];
+            let num1, num2;
+
+            switch (operator) {
+                case '+':
+                    num1 = getRandomInt(20, 100);
+                    num2 = getRandomInt(20, 100);
+                    correctAnswer = num1 + num2;
+                    break;
+                case '-':
+                    num1 = getRandomInt(50, 150);
+                    num2 = getRandomInt(10, num1);
+                    correctAnswer = num1 - num2;
+                    break;
+                case '×':
+                    num1 = getRandomInt(5, 20);
+                    num2 = getRandomInt(5, 15);
+                    correctAnswer = num1 * num2;
+                    break;
+                case '÷':
+                    num2 = getRandomInt(3, 15);
+                    correctAnswer = getRandomInt(3, 15);
+                    num1 = num2 * correctAnswer;
+                    break;
+            }
+
+            questionEl.innerText = `${num1} ${operator} ${num2}`;
+            generateOptions(correctAnswer);
+        }
+
+        function generateOptions(correct) {
+            let answers = [correct];
+
+            while (answers.length < 4) {
+                let wrongAnswer = correct + getRandomInt(-15, 15);
+                if (wrongAnswer !== correct && !answers.includes(wrongAnswer) && wrongAnswer >= 0) {
+                    answers.push(wrongAnswer);
+                }
+            }
+
+            answers.sort(() => Math.random() - 0.5);
+
+            answers.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.innerText = ans;
+                btn.onclick = () => checkAnswer(btn, ans);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selectedAnswer) {
+            if (isWaiting) return;
+            isWaiting = true;
+
+            if (selectedAnswer === correctAnswer) {
+                btn.classList.add('correct');
+                feedbackEl.innerText = "🎉 Benar!";
+                feedbackEl.style.color = "#27ae60";
+                score += 10;
+                scoreEl.innerText = score;
+                
+                setTimeout(() => {
+                    isWaiting = false;
+                    generateQuestion();
+                }, 1000);
+
+            } else {
+                btn.classList.add('wrong');
+                feedbackEl.innerText = "❌ Ups, salah! Coba lagi.";
+                feedbackEl.style.color = "#c0392b";
+                score = Math.max(0, score - 5);
+                scoreEl.innerText = score;
+
+                setTimeout(() => {
+                    btn.classList.remove('wrong');
+                    isWaiting = false;
+                    feedbackEl.innerText = "";
+                }, 800);
+            }
+        }
+
+        generateQuestion();
+    </script>
+</body>
+</html>
